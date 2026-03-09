@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Darpan — Protect Your Mind</title>
+  <meta name="description" content="Darpan — The Digital Lie Detector that shields you from emotional manipulation and misinformation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" />
+  <!-- GSAP for superior animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    /* ── Design Tokens ── */
+    :root {
+      --bg:          #04080f;
+      --surface:     #0a1020;
+      --glass:       rgba(255,255,255,0.04);
+      --border:      rgba(255,255,255,0.08);
+      --blue:        #38bdf8;
+      --violet:      #a78bfa;
+      --rose:        #f43f5e;
+      --gold:        #fbbf24;
+      --text:        #f0f6ff;
+      --muted:       #4a5568;
+      --font-hd:     'Space Grotesk', system-ui, sans-serif;
+      --font:        'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      opacity: 0; /* Will be revealed by GSAP */
+    }
+
+    /* ── Animated Background ── */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-layer::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 90% 70% at 50% -20%, rgba(167,139,250,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 10% 80%,  rgba(56,189,248,0.08) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 50% at 90% 60%,  rgba(244,63,94,0.07) 0%, transparent 55%);
+    }
+    /* Pulsing orb */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: orbFloat 8s ease-in-out infinite;
+    }
+    .orb--1 {
+      width: 500px; height: 500px;
+      background: rgba(167,139,250,0.08);
+      top: -150px; left: 50%;
+      transform: translateX(-50%);
+      animation-delay: 0s;
+    }
+    .orb--2 {
+      width: 350px; height: 350px;
+      background: rgba(56,189,248,0.07);
+      bottom: 10%; left: 5%;
+      animation-delay: -3s;
+    }
+    .orb--3 {
+      width: 300px; height: 300px;
+      background: rgba(244,63,94,0.06);
+      top: 30%; right: 5%;
+      animation-delay: -5s;
+    }
+
+    /* ── Shield Grid ── */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    /* ── Shield Logo Wrapper ── */
+    .shield-wrap {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 36px;
+    }
+    .shield-ring {
+      position: absolute;
+      inset: -16px;
+      border-radius: 50%;
+      border: 1px solid rgba(167,139,250,0.2);
+      animation: ringPulse 3s ease-in-out infinite;
+    }
+    .shield-ring-2 {
+      inset: -30px;
+      border-color: rgba(56,189,248,0.1);
+      animation-delay: -1s;
+      animation-duration: 4s;
+    }
+    .shield-ring-3 {
+      inset: -46px;
+      border-color: rgba(244,63,94,0.06);
+      animation-delay: -2s;
+      animation-duration: 5s;
+    }
+
+    /* Split Logo Container */
+    .logo-container {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .logo-half {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid rgba(167,139,250,0.4);
+      box-shadow: 0 0 30px rgba(56,189,248,0.2);
+    }
+
+    .logo-half--left {
+      clip-path: inset(0 50% 0 0);
+    }
+
+    .logo-half--right {
+      clip-path: inset(0 0 0 50%);
+    }
+
+    /* Lightning Canvas */
+    .lightning-canvas {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* ── Eyebrow ── */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(167,139,250,0.08);
+      border: 1px solid rgba(167,139,250,0.2);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-bottom: 28px;
+    }
+    .eyebrow-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--violet);
+      animation: pulse-dot 2s infinite;
+    }
+
+    /* ── Title ── */
+    .title {
+      font-family: var(--font-hd);
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+    .title span {
+      background: linear-gradient(135deg, #38bdf8 0%, #a78bfa 50%, #f43f5e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .title-sub {
+      font-family: var(--font-hd);
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      font-weight: 400;
+      color: rgba(240,246,255,0.4);
+      letter-spacing: -0.01em;
+      margin-bottom: 48px;
+    }
+
+    /* ── Quote ── */
+    .quote-card {
+      max-width: 620px;
+      margin: 0 auto 56px;
+      padding: 28px 36px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--violet);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      position: relative;
+    }
+    .quote-mark {
+      position: absolute;
+      top: -18px;
+      left: 28px;
+      font-size: 5rem;
+      line-height: 1;
+      color: var(--violet);
+      opacity: 0.25;
+      font-family: Georgia, serif;
+    }
+    .quote-mark-close {
+      position: absolute;
+      bottom: -28px;
+      right: 28px;
+      font-size: 5rem;
+      line-height: 1;
+      color: var(--violet);
+      opacity: 0.25;
+      font-family: Georgia, serif;
+    }
+    .quote-text {
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      font-style: italic;
+      color: rgba(240,246,255,0.8);
+      line-height: 1.8;
+      margin-bottom: 14px;
+    }
+    .quote-author {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--violet);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── CTA ── */
+    .cta-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-enter {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 48px;
+      border-radius: 999px;
+      font-family: var(--font-hd);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #06111f;
+      background: linear-gradient(135deg, #38bdf8 0%, #a78bfa 100%);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.25s, box-shadow 0.25s;
+      box-shadow: 0 0 40px rgba(56,189,248,0.35), 0 0 80px rgba(167,139,250,0.15);
+    }
+    .btn-enter::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #a78bfa, #f43f5e);
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-enter:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 60px rgba(56,189,248,0.5), 0 0 100px rgba(167,139,250,0.25);
+    }
+    .btn-enter:hover::before { opacity: 1; }
+    .btn-enter:active { transform: translateY(-1px) scale(1.01); }
+
+    .btn-enter-icon {
+      width: 28px; height: 28px;
+      background: rgba(6,17,31,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      transition: transform 0.25s;
+    }
+    .btn-enter:hover .btn-enter-icon { transform: translateX(4px); }
+
+    .enter-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Protection Badges ── */
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 60px;
+    }
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(240,246,255,0.5);
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(8px);
+    }
+
+    /* ── Floating Particles ── */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: var(--violet);
+      border-radius: 50%;
+      opacity: 0;
+      animation: particleFloat linear infinite;
+    }
+
+    /* ── Keyframes ── */
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%       { transform: translateY(-30px) scale(1.05); }
+    }
+    @keyframes ringPulse {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50%       { opacity: 1;   transform: scale(1.04); }
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+    @keyframes particleFloat {
+      0%   { opacity: 0;   transform: translateY(100vh) translateX(0); }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.3; }
+      100% { opacity: 0;   transform: translateY(-100px) translateX(40px); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      .quote-card { padding: 22px 20px; }
+      .btn-enter  { padding: 15px 36px; font-size: 0.95rem; }
+      .shield-wrap { width: 140px; height: 140px; }
+      .logo-container { width: 140px; height: 140px; }
+      .logo-half { width: 140px; height: 140px; }
+    }
+  </style>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a href="javascript:history.back()" class="btn-back" style="top: 20px; left: 20px;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    Back
+  </a>
+
+  <div class="bg-layer">
+    <div class="orb orb--1"></div>
+    <div class="orb orb--2"></div>
+    <div class="orb orb--3"></div>
+  </div>
+  <div class="grid-overlay"></div>
+
+  <!-- Floating particles (generated by JS) -->
+  <div class="particles" id="particles"></div>
+
+  <main class="page">
+
+    <!-- Logo with GSAP Split Animation -->
+    <div class="shield-wrap">
+      <div class="shield-ring"></div>
+      <div class="shield-ring shield-ring-2"></div>
+      <div class="shield-ring shield-ring-3"></div>
+      
+      <canvas class="lightning-canvas" id="lightning"></canvas>
+      
+      <div class="logo-container">
+        <img
+          src="WhatsApp Image 2026-03-09 at 12.05.01 AM.jpeg"
+          alt="Darpan Left"
+          class="logo-half logo-half--left"
+          id="logo-left"
+        />
+        <img
+          src="WhatsApp Image 2026-03-09 at 12.05.01 AM.jpeg"
+          alt="Darpan Right"
+          class="logo-half logo-half--right"
+          id="logo-right"
+        />
+      </div>
+    </div>
+
+    <!-- Eyebrow -->
+    <div class="eyebrow" id="eyebrow">
+      <span class="eyebrow-dot"></span>
+      Digital Lie Detector
+    </div>
+
+    <!-- Title -->
+    <h1 class="title" id="title"><span>Darpan</span></h1>
+    <p class="title-sub" id="title-sub">Cognitive Bias & Manipulation Analyzer</p>
+
+    <!-- Quote -->
+    <blockquote class="quote-card" id="quote" aria-label="Inspirational quote">
+      <div class="quote-mark" aria-hidden="true">"</div>
+      <p class="quote-text">
+        The truth is rarely pure and never simple — but with the right lens,
+        manipulation becomes visible and the mind becomes free.
+      </p>
+      <div class="quote-mark-close" aria-hidden="true">"</div>
+      <footer class="quote-author">— Darpan</footer>
+    </blockquote>
+
+    <!-- CTA -->
+    <div class="cta-group" id="cta">
+      <a href="login.html" class="btn-enter" id="enter-btn" aria-label="Enter the Darpan application">
+        Enter Darpan
+        <span class="btn-enter-icon" aria-hidden="true">→</span>
+      </a>
+      <p class="enter-hint">🔒 Your text stays private · All analysis runs locally</p>
+    </div>
+
+    <!-- Trust Badges -->
+    <div class="badges" id="badges" role="list" aria-label="App features">
+      <div class="badge" role="listitem">🛡️ Privacy First</div>
+      <div class="badge" role="listitem">🤖 Gemini AI Powered</div>
+      <div class="badge" role="listitem">🧠 5 Manipulation Detectors</div>
+      <div class="badge" role="listitem">✅ Fact Checking</div>
+      <div class="badge" role="listitem">⚡ Real-Time Analysis</div>
+    </div>
+
+  </main>
+
+  <script>
+    // ── Lightning Logic ──
+    const canvas = document.getElementById('lightning');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 600;
+    canvas.height = 600;
+
+    class Lightning {
+      constructor(x1, y1, x2, y2, isBranch = false) {
+        this.x1 = x1; this.y1 = y1;
+        this.x2 = x2; this.y2 = y2;
+        this.isBranch = isBranch;
+        this.segments = [];
+        this.opacity = 1;
+        this.branches = [];
+        this.generate();
+      }
+
+      generate() {
+        const dx = this.x2 - this.x1;
+        const dy = this.y2 - this.y1;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const steps = this.isBranch ? 8 : 15;
+        const spread = this.isBranch ? 20 : 40;
+
+        for (let i = 0; i <= steps; i++) {
+          const nx = this.x1 + (dx / steps) * i + (Math.random() - 0.5) * spread;
+          const ny = this.y1 + (dy / steps) * i + (Math.random() - 0.5) * spread;
+          this.segments.push({ x: nx, y: ny });
+
+          // Randomly sprout a branch
+          if (!this.isBranch && i > 0 && i < steps && Math.random() < 0.15) {
+            const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 2;
+            const branchLen = dist * 0.3;
+            this.branches.push(new Lightning(
+              nx, ny,
+              nx + Math.cos(angle) * branchLen,
+              ny + Math.sin(angle) * branchLen,
+              true
+            ));
+          }
+        }
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${this.opacity})`;
+        ctx.shadowBlur = this.isBranch ? 8 : 20;
+        ctx.shadowColor = '#38bdf8';
+        ctx.lineWidth = this.isBranch ? 1 : 2.5;
+        ctx.lineJoin = 'round';
+        ctx.moveTo(this.segments[0].x, this.segments[0].y);
+        for (let i = 1; i < this.segments.length; i++) {
+          ctx.lineTo(this.segments[i].x, this.segments[i].y);
+        }
+        ctx.stroke();
+        this.branches.forEach(b => {
+          b.opacity = this.opacity;
+          b.draw();
+        });
+      }
+    }
+
+    let lightnings = [];
+    function triggerImpact() {
+      lightnings = [];
+      // Main strike bolts
+      for(let i=0; i<6; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const r2 = 150 + Math.random() * 150;
+        lightnings.push(new Lightning(300, 300, 300 + Math.cos(angle) * r2, 300 + Math.sin(angle) * r2));
+      }
+      
+      // Screen Shake
+      gsap.fromTo('body', 
+        { x: -10, y: -10 }, 
+        { x: 0, y: 0, duration: 0.1, repeat: 5, ease: "rough({ strength: 2, points: 20, template: power2.inOut, taper: 'none', randomize: true, clamp:  false})" }
+      );
+      
+      // Flash Overlay
+      const flash = document.createElement('div');
+      flash.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:9999;opacity:0.3;pointer-events:none;';
+      document.body.appendChild(flash);
+      gsap.to(flash, { opacity: 0, duration: 0.4, onComplete: () => flash.remove() });
+    }
+
+    function animateLightning() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      lightnings.forEach((l, i) => {
+        l.opacity -= 0.05;
+        l.draw();
+        if (l.opacity <= 0) lightnings.splice(i, 1);
+      });
+      requestAnimationFrame(animateLightning);
+    }
+    animateLightning();
+
+    // ── GSAP Animation ──
+    window.addEventListener('load', () => {
+      // Reveal Body
+      gsap.to('body', { opacity: 1, duration: 0.1 });
+
+      const tl = gsap.timeline();
+
+      // Split logo start
+      gsap.set('#logo-left', { x: -800, opacity: 0 });
+      gsap.set('#logo-right', { x: 800, opacity: 0 });
+      
+      // Elements down
+      gsap.set(['#eyebrow', '#title', '#title-sub', '#quote', '#cta', '#badges'], { opacity: 0, y: 30 });
+
+      tl.to(['#logo-left', '#logo-right'], {
+        x: 0,
+        opacity: 1,
+        duration: 1.2,
+        ease: "power4.in",
+        onComplete: () => {
+          // Impact flash
+          triggerImpact();
+          gsap.fromTo('.logo-container', 
+            { scale: 1.2 }, 
+            { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.3)" }
+          );
+          // Logo glow
+          gsap.to('.logo-half', {
+            boxShadow: "0 0 60px rgba(56, 189, 248, 0.8)",
+            duration: 0.2,
+            yoyo: true,
+            repeat: 1
+          });
+        }
+      })
+      .to('#eyebrow', { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.2")
+      .to('#title', { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.4")
+      .to('#title-sub', { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.4")
+      .to('#quote', { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.4")
+      .to('#cta', { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.4")
+      .to('#badges', { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, "-=0.4");
+    });
+
+    // Generate floating particles
+    const pContainer = document.getElementById('particles');
+    const pColors = ['#a78bfa', '#38bdf8', '#f43f5e', '#fbbf24'];
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `
+        left: ${Math.random() * 100}%;
+        width: ${Math.random() * 3 + 1}px;
+        height: ${Math.random() * 3 + 1}px;
+        background: ${pColors[Math.floor(Math.random() * pColors.length)]};
+        animation-duration: ${Math.random() * 15 + 10}s;
+        animation-delay: ${Math.random() * -20}s;
+        opacity: ${Math.random() * 0.4};
+      `;
+      pContainer.appendChild(p);
+    }
+
+    // Keyboard shortcut: Enter key → go to login
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const btn = document.getElementById('enter-btn');
+        if(btn) btn.click();
+      }
+    });
+  </script>
+  <script src="js/cursor.js"></script>
+</body>
+</html>

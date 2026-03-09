@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Darpan — Sign In / Create Account</title>
+  <meta name="description" content="Sign in or create your Darpan account." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:     #04080f;
+      --surface: #0a1020;
+      --glass:  rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --blue:   #38bdf8;
+      --violet: #a78bfa;
+      --rose:   #f43f5e;
+      --green:  #34d399;
+      --text:   #f0f6ff;
+      --muted:  #475569;
+      --font-hd: 'Space Grotesk', system-ui, sans-serif;
+      --font:    'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% -10%, rgba(56,189,248,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 60% at 85% 10%, rgba(167,139,250,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 50% 110%, rgba(244,63,94,0.05) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Wrap ── */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 22px;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--text); }
+
+    /* ── Card ── */
+    .card {
+      background: rgba(10,16,32,0.9);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 40px 38px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    }
+
+    /* ── Logo Header ── */
+    .card-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .card-logo {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(167,139,250,0.4);
+      box-shadow: 0 0 24px rgba(167,139,250,0.25);
+      margin: 0 auto 14px;
+      display: block;
+    }
+    .card-logo-fb {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #a78bfa);
+      display: flex;
+      align-items: center; justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 14px;
+    }
+    .card-title {
+      font-family: var(--font-hd);
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .card-title span {
+      background: linear-gradient(135deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 11px;
+      font-family: var(--font-hd);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: rgba(167,139,250,0.15);
+      color: var(--violet);
+      border: 1px solid rgba(167,139,250,0.25);
+    }
+
+    /* ── Panels ── */
+    .panel { display: none; flex-direction: column; gap: 16px; }
+    .panel.active { display: flex; }
+
+    /* ── Fields ── */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: rgba(240,246,255,0.5);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .field-row { position: relative; }
+    .field-icon {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.5; font-size: 1rem;
+      pointer-events: none;
+    }
+    .field-input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      font-family: var(--font);
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-input::placeholder { color: var(--muted); }
+    .field-input:focus {
+      border-color: rgba(167,139,250,0.5);
+      box-shadow: 0 0 0 3px rgba(167,139,250,0.07);
+    }
+    .field-input.error { border-color: rgba(244,63,94,0.5); }
+
+    .pwd-toggle {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      font-size: 1rem; opacity: 0.4; padding: 4px;
+      transition: opacity 0.2s;
+    }
+    .pwd-toggle:hover { opacity: 0.8; }
+
+    .field-footer { display: flex; justify-content: flex-end; }
+    .forgot { font-size: 0.73rem; color: var(--violet); text-decoration: none; opacity: 0.8; }
+    .forgot:hover { opacity: 1; }
+
+    /* ── Strength bar ── */
+    .strength-wrap { display: flex; gap: 4px; margin-top: 6px; }
+    .strength-seg {
+      flex: 1; height: 3px; border-radius: 2px;
+      background: rgba(255,255,255,0.08);
+      transition: background 0.3s;
+    }
+    .strength-label { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+    /* ── Alerts ── */
+    .alert {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+    }
+    .alert.visible { display: flex; }
+    .alert--error   { background: rgba(244,63,94,0.08);  border: 1px solid rgba(244,63,94,0.25);  color: #f43f5e; }
+    .alert--success { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.25); color: #34d399; }
+
+    /* ── Submit ── */
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      font-family: var(--font-hd);
+      font-size: 0.97rem;
+      font-weight: 700;
+      color: #07111f;
+      background: linear-gradient(135deg, #38bdf8, #a78bfa);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+      box-shadow: 0 0 28px rgba(56,189,248,0.22);
+      margin-top: 4px;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 0 44px rgba(56,189,248,0.38); }
+    .btn-submit:active { transform: none; }
+    .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* ── Divider ── */
+    .divider {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--muted); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    /* ── Guest ── */
+    .btn-guest {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: rgba(240,246,255,0.6);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-guest:hover {
+      background: rgba(255,255,255,0.07);
+      color: var(--text);
+    }
+
+    /* ── Footer ── */
+    .foot {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.73rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+    .foot a { color: var(--violet); text-decoration: none; }
+
+    .db-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(52,211,153,0.07);
+      border: 1px solid rgba(52,211,153,0.15);
+      font-size: 0.68rem;
+      color: #34d399;
+      font-family: monospace;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px; }
+    }
+  </style>
+  <script src="js/auth.js"></script>
+</head>
+<body>
+
+  <div class="wrap">
+    <a href="index.html" class="back-link">← Back to Home</a>
+
+    <div class="card">
+      <div class="card-head">
+        <img src="WhatsApp Image 2026-03-09 at 12.05.01 AM.jpeg" alt="Darpan" class="card-logo" id="clg"
+             onerror="this.style.display='none'; document.getElementById('clgfb').style.display='flex';" />
+        <div class="card-logo-fb" id="clgfb" style="display:none">🔍</div>
+        <h1 class="card-title">Welcome to <span>Darpan</span></h1>
+        <p class="card-sub">Detect manipulation &amp; misinformation</p>
+      </div>
+
+      <!-- ── Tabs ── -->
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tab-login"  role="tab" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn"        id="tab-signup" role="tab" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <!-- ════ LOGIN PANEL ════ -->
+      <div class="panel active" id="panel-login">
+
+        <div class="field">
+          <label class="field-label" for="li-email">Email / Gmail</label>
+          <div class="field-row">
+            <span class="field-icon">📧</span>
+            <input id="li-email" type="email" class="field-input"
+                   placeholder="yourname@gmail.com" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="li-pwd">Password</label>
+          <div class="field-row">
+            <span class="field-icon">🔒</span>
+            <input id="li-pwd" type="password" class="field-input"
+                   placeholder="Your password" autocomplete="current-password"
+                   onkeydown="if(event.key==='Enter') doLogin()" />
+            <button type="button" class="pwd-toggle" onclick="togglePwd('li-pwd', this)">👁️</button>
+          </div>
+          <div class="field-footer">
+            <a href="#" class="forgot" onclick="return false">Forgot password?</a>
+          </div>
+        </div>
+
+        <div class="alert alert--error" id="li-error">
+          <span>⚠️</span><span id="li-error-txt"></span>
+        </div>
+
+        <button class="btn-submit" id="li-btn" type="button" onclick="doLogin()">Sign In →</button>
+
+        <div class="divider">or</div>
+        <a href="app.html" class="btn-guest">👤 Continue as Guest</a>
+      </div>
+
+      <!-- ════ SIGNUP PANEL ════ -->
+      <div class="panel" id="panel-signup">
+
+        <div class="field">
+          <label class="field-label" for="su-name">Full Name</label>
+          <div class="field-row">
+            <span class="field-icon">👤</span>
+            <input id="su-name" type="text" class="field-input"
+                   placeholder="Your name" autocomplete="name" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="su-email">Email / Gmail</label>
+          <div class="field-row">
+            <span class="field-icon">📧</span>
+            <input id="su-email" type="email" class="field-input"
+                   placeholder="yourname@gmail.com" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="su-pwd">Password</label>
+          <div class="field-row">
+            <span class="field-icon">🔒</span>
+            <input id="su-pwd" type="password" class="field-input"
+                   placeholder="Min. 6 characters" autocomplete="new-password"
+                   oninput="updateStrength(this.value)" />
+            <button type="button" class="pwd-toggle" onclick="togglePwd('su-pwd', this)">👁️</button>
+          </div>
+          <div class="strength-wrap">
+            <div class="strength-seg" id="s1"></div>
+            <div class="strength-seg" id="s2"></div>
+            <div class="strength-seg" id="s3"></div>
+            <div class="strength-seg" id="s4"></div>
+          </div>
+          <p class="strength-label" id="strength-label"></p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="su-pwd2">Confirm Password</label>
+          <div class="field-row">
+            <span class="field-icon">🔐</span>
+            <input id="su-pwd2" type="password" class="field-input"
+                   placeholder="Repeat password" autocomplete="new-password"
+                   onkeydown="if(event.key==='Enter') doRegister()" />
+          </div>
+        </div>
+
+        <div class="alert alert--error"   id="su-error"><span>⚠️</span><span id="su-error-txt"></span></div>
+        <div class="alert alert--success" id="su-success"><span>✅</span><span id="su-success-txt"></span></div>
+
+        <button class="btn-submit" id="su-btn" type="button" onclick="doRegister()">Create Account →</button>
+
+        <div class="divider">or</div>
+        <a href="app.html" class="btn-guest">👤 Continue as Guest</a>
+      </div>
+
+    </div><!-- .card -->
+
+    <div class="foot">
+      <div>🔒 Your account is stored securely in your browser.</div>
+      <div class="db-badge" id="db-info">💾 Loading…</div>
+    </div>
+  </div><!-- .wrap -->
+
+  <script>
+    // ── Tab switch ────────────────────────────────────────────────
+    function switchTab(id) {
+      document.getElementById('tab-login').classList.toggle('active', id === 'login');
+      document.getElementById('tab-signup').classList.toggle('active', id === 'signup');
+      document.getElementById('panel-login').classList.toggle('active', id === 'login');
+      document.getElementById('panel-signup').classList.toggle('active', id === 'signup');
+      clearAlerts();
+    }
+
+    // ── Open #signup directly from URL ───────────────────────────
+    if (window.location.hash === '#signup') switchTab('signup');
+
+    // ── Auto-redirect if already logged in ───────────────────────
+    if (AUTH.isLoggedIn() && window.location.hash !== '#signup') {
+      window.location.href = 'app.html';
+    }
+
+    // ── Alerts ───────────────────────────────────────────────────
+    function clearAlerts() {
+      ['li-error', 'su-error', 'su-success'].forEach(id =>
+        document.getElementById(id).classList.remove('visible')
+      );
+    }
+
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      document.getElementById(id + '-txt').textContent = msg;
+      el.classList.add('visible');
+    }
+
+    // ── Password toggle ──────────────────────────────────────────
+    function togglePwd(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+    }
+
+    // ── Password strength ────────────────────────────────────────
+    const COLORS = ['', '#f43f5e', '#f97316', '#eab308', '#34d399'];
+    const LABELS = ['', 'Weak', 'Fair', 'Good', 'Strong 💪'];
+
+    function updateStrength(pwd) {
+      let s = 0;
+      if (pwd.length >= 6)  s++;
+      if (pwd.length >= 10) s++;
+      if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) s++;
+      if (/[0-9!@#$%^&*]/.test(pwd)) s++;
+      const c = COLORS[s] || 'transparent';
+      [1,2,3,4].forEach(i =>
+        document.getElementById('s' + i).style.background = i <= s ? c : 'rgba(255,255,255,0.08)'
+      );
+      const sl = document.getElementById('strength-label');
+      sl.textContent = pwd ? LABELS[s] : '';
+      sl.style.color = c;
+    }
+
+    // ── Login ────────────────────────────────────────────────────
+    function doLogin() {
+      const email = document.getElementById('li-email').value.trim();
+      const pwd   = document.getElementById('li-pwd').value;
+      clearAlerts();
+
+      const result = AUTH.login({ email, password: pwd });
+      if (!result.ok) { showError('li-error', result.error); return; }
+
+      const btn = document.getElementById('li-btn');
+      btn.textContent = '✓ Signing in…';
+      btn.disabled = true;
+      setTimeout(() => window.location.href = 'app.html', 600);
+    }
+
+    // ── Register ─────────────────────────────────────────────────
+    function doRegister() {
+      const name  = document.getElementById('su-name').value.trim();
+      const email = document.getElementById('su-email').value.trim();
+      const pwd   = document.getElementById('su-pwd').value;
+      const pwd2  = document.getElementById('su-pwd2').value;
+      clearAlerts();
+
+      if (pwd !== pwd2) { showError('su-error', 'Passwords do not match.'); return; }
+
+      const result = AUTH.register({ name, email, password: pwd });
+      if (!result.ok) { showError('su-error', result.error); return; }
+
+      // Success
+      const sucEl = document.getElementById('su-success');
+      document.getElementById('su-success-txt').textContent =
+        `Account created! Welcome, ${result.user.name}. Redirecting…`;
+      sucEl.classList.add('visible');
+      updateDbBadge();
+
+      const btn = document.getElementById('su-btn');
+      btn.textContent = '✓ Account Created!';
+      btn.disabled = true;
+      setTimeout(() => window.location.href = 'app.html', 1200);
+    }
+
+    // ── DB badge ─────────────────────────────────────────────────
+    function updateDbBadge() {
+      const n = AUTH.getUserCount();
+      document.getElementById('db-info').textContent =
+        `💾 ${n} account${n !== 1 ? 's' : ''} registered on this device`;
+    }
+    updateDbBadge();
+  </script>
+
+</body>
+</html>

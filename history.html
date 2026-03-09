@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Darpan — My Analysis History</title>
+  <meta name="description" content="View your personal analysis history on Darpan." />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    /* ── History Page Specific Styles ── */
+    .history-page {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+
+    .history-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin-bottom: 6px;
+    }
+    .history-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .history-title span {
+      background: linear-gradient(90deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ── History Grid ── */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .h-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .h-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(56,189,248,0.04), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .h-card:hover {
+      border-color: rgba(56, 189, 248, 0.3);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+    .h-card:hover::before { opacity: 1; }
+
+    .h-card__meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .h-card__date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .h-card__source {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(167,139,250,0.12);
+      color: var(--accent-violet);
+      border: 1px solid rgba(167,139,250,0.25);
+    }
+
+    .h-card__score-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .h-card__ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .h-card__ring::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      background: var(--bg-surface);
+      border-radius: 50%;
+    }
+    .h-card__ring-val {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .h-card__sev {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .h-card__label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .h-card__text {
+      font-size: 0.83rem;
+      color: #c8d8f0;
+      line-height: 1.7;
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.1) transparent;
+    }
+    .h-card__text::-webkit-scrollbar { width: 4px; }
+    .h-card__text::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+
+    .h-card__footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      border-top: 1px solid var(--border-glass);
+      padding-top: 12px;
+      font-size: 0.75rem;
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+    .h-card__footer:hover { text-decoration: underline; }
+
+    /* ── Empty State ── */
+    .history-empty {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 80px 24px;
+      text-align: center;
+    }
+    .history-empty__icon {
+      font-size: 4rem;
+      opacity: 0.3;
+    }
+    .history-empty__title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .history-empty__sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 400px;
+      line-height: 1.6;
+    }
+
+    /* ── Stats Bar ── */
+    .history-stats {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .h-stat {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      backdrop-filter: blur(10px);
+    }
+    .h-stat__val {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .h-stat__label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* delete btn per card */
+    .h-card__del {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      opacity: 0;
+      transition: opacity 0.2s;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .h-card:hover .h-card__del { opacity: 1; }
+    .h-card__del:hover { background: rgba(244,63,94,0.2); color: #f43f5e; }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAV ════════════════════════════════════════════════════════ -->
+  <nav class="nav" aria-label="Primary navigation">
+    <a class="nav__logo" href="index.html" aria-label="Darpan Home">
+      <div class="nav__logo-icon">🔍</div>
+      <span class="nav__logo-text">Darpan</span>
+    </a>
+
+    <ul class="nav__links">
+      <li><a href="app.html">Analyzer</a></li>
+      <li><a href="history.html" style="color:var(--accent-blue)">History</a></li>
+    </ul>
+
+    <div style="display:flex;gap:15px;align-items:center">
+      <div id="user-info" class="nav__user" style="display:none;font-size:0.85rem;color:var(--accent-violet);font-weight:600">
+        👤 <span id="user-display-name">User</span>
+        <button id="logout-btn" class="btn btn--ghost" style="padding:4px 8px;margin-left:5px;opacity:0.6">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <a href="app.html" class="btn-back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    Back to Analyzer
+  </a>
+
+  <!-- ══ MAIN ════════════════════════════════════════════════════════ -->
+  <div class="history-page">
+
+    <div class="history-header">
+      <div class="history-title-block">
+        <div class="history-eyebrow">📜 Personal Record</div>
+        <h1 class="history-title">Your <span>Analysis History</span></h1>
+      </div>
+      <div class="history-actions">
+        <button id="clear-all-btn" class="btn btn--ghost" style="padding:10px 18px;font-size:0.85rem;color:#f43f5e;border-color:rgba(244,63,94,0.3)">🗑️ Clear All</button>
+        <a href="app.html" class="btn btn--primary" style="padding:10px 20px;font-size:0.85rem;text-decoration:none">+ New Analysis</a>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="history-stats" id="history-stats" style="display:none">
+      <div class="h-stat">
+        <div class="h-stat__val" id="stat-count">0</div>
+        <div class="h-stat__label">Articles Analyzed</div>
+      </div>
+      <div class="h-stat">
+        <div class="h-stat__val" id="stat-avg">—</div>
+        <div class="h-stat__label">Avg. Manipulation Score</div>
+      </div>
+      <div class="h-stat">
+        <div class="h-stat__val" id="stat-high">—</div>
+        <div class="h-stat__label">Highest Score</div>
+      </div>
+      <div class="h-stat">
+        <div class="h-stat__val" id="stat-gemini">0</div>
+        <div class="h-stat__label">Gemini AI Analyses</div>
+      </div>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="history-grid" id="history-grid">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- ══ SCRIPTS ════════════════════════════════════════════════════ -->
+  <script src="js/auth.js"></script>
+  <script src="js/cursor.js"></script>
+  <script>
+    const GUEST_KEY = 'tl_analysis_history';
+
+    // ── Nav: show user info if logged in; migrate guest history if just logged in ──
+    (function () {
+      const session = AUTH.getSession();
+      const userInfo = document.getElementById('user-info');
+      const userName = document.getElementById('user-display-name');
+      const logoutBtn = document.getElementById('logout-btn');
+
+      if (session) {
+        userInfo.style.display = 'flex';
+        userName.textContent = session.name || session.email;
+        logoutBtn.onclick = () => { AUTH.logout(); };
+
+        // Migrate any guest history into this account
+        try {
+          const guestItems = JSON.parse(localStorage.getItem(GUEST_KEY) || '[]');
+          if (guestItems.length > 0) {
+            const userHist = AUTH.loadHistory();
+            const existingIds = new Set(userHist.map(h => h.id));
+            guestItems.filter(g => !existingIds.has(g.id))
+                      .reverse()
+                      .forEach(g => AUTH.saveHistory(g));
+            localStorage.removeItem(GUEST_KEY);
+          }
+        } catch (e) { console.warn('History migration failed:', e); }
+      }
+    })();
+
+    // ── Load correct history (logged-in or guest) ──
+    function loadAllHistory() {
+      if (AUTH.isLoggedIn()) return AUTH.loadHistory();
+      try { return JSON.parse(localStorage.getItem(GUEST_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    // ── Score colour helper ──
+    function scoreColor(s) {
+      if (s >= 75) return '#f43f5e';
+      if (s >= 45) return '#f97316';
+      if (s >= 20) return '#eab308';
+      return '#22d3ee';
+    }
+
+    // ── Render ──
+    function render() {
+      const history = loadAllHistory();
+      const grid = document.getElementById('history-grid');
+      const statsBar = document.getElementById('history-stats');
+      grid.innerHTML = '';
+
+      if (history.length === 0) {
+        grid.innerHTML = `
+          <div class="history-empty">
+            <div class="history-empty__icon">📭</div>
+            <div class="history-empty__title">No history yet</div>
+            <div class="history-empty__sub">
+              Analyze some articles from the <a href="app.html" style="color:var(--accent-blue)">Analyzer</a> — they'll appear here automatically.
+              ${!AUTH.isLoggedIn() ? '<br><br><a href="login.html" style="color:var(--accent-blue);font-weight:600">Sign in</a> to save history across sessions.' : ''}
+            </div>
+          </div>`;
+        statsBar.style.display = 'none';
+        return;
+      }
+
+      // Stats
+      statsBar.style.display = 'flex';
+      const scores = history.map(h => h.score);
+      const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+      const high = Math.max(...scores);
+      const geminiCount = history.filter(h => h.isGemini).length;
+      document.getElementById('stat-count').textContent = history.length;
+      document.getElementById('stat-avg').textContent = avg;
+      document.getElementById('stat-high').textContent = high;
+      document.getElementById('stat-gemini').textContent = geminiCount;
+
+      // Cards
+      history.forEach((item, idx) => {
+        const color = scoreColor(item.score);
+        const deg = (item.score / 100) * 360;
+        const dateStr = new Date(item.timestamp).toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
+        const timeStr = new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const sevLabel = (item.severity && item.severity.label) ? item.severity.label : '—';
+        const preview = item.fullText || item.preview || item.text || item.content || '';
+        const displayText = preview.trim() ? preview.slice(0, 500) : '(No text saved — re-analyze to update)';
+
+        const card = document.createElement('div');
+        card.className = 'h-card';
+        card.setAttribute('data-idx', idx);
+        card.innerHTML = `
+          <button class="h-card__del" title="Delete this entry" data-idx="${idx}">✕</button>
+          <div class="h-card__meta">
+            <span class="h-card__date">📅 ${dateStr} · ${timeStr}</span>
+            <span class="h-card__source">${item.isGemini ? '✨ Gemini AI' : '⚙️ Pattern Engine'}</span>
+          </div>
+          <div class="h-card__score-row">
+            <div class="h-card__ring" style="background: conic-gradient(${color} ${deg}deg, rgba(255,255,255,0.06) 0deg)">
+              <span class="h-card__ring-val" style="color:${color}">${item.score}</span>
+            </div>
+            <div class="h-card__score-info">
+              <div class="h-card__sev" style="color:${color}">${sevLabel}</div>
+              <div class="h-card__label">Manipulation Score / 100</div>
+            </div>
+          </div>
+          <p class="h-card__text" style="color:${preview.trim() ? '#c8d8f0' : '#64748b'};font-style:${preview.trim() ? 'normal' : 'italic'}">${displayText}</p>
+          <div class="h-card__footer">🔍 Re-analyze →</div>
+        `;
+
+        // Re-analyze click
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.h-card__del')) return;
+          const full = item.fullText || item.preview || '';
+          sessionStorage.setItem('darpan_reanalyze', full);
+          window.location.href = 'app.html#analyzer';
+        });
+
+        // Delete single
+        card.querySelector('.h-card__del').addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteItem(idx);
+        });
+
+        grid.appendChild(card);
+      });
+
+      // Animate cards in
+      gsap.fromTo('.h-card', 
+        { y: 30, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, stagger: 0.07, ease: 'power3.out' }
+      );
+    }
+
+    function deleteItem(idx) {
+      if (AUTH.isLoggedIn()) {
+        const key = 'darpan_history_' + AUTH.getUserId();
+        let hist = JSON.parse(localStorage.getItem(key) || '[]');
+        hist.splice(idx, 1);
+        localStorage.setItem(key, JSON.stringify(hist));
+      } else {
+        let hist = JSON.parse(localStorage.getItem(GUEST_KEY) || '[]');
+        hist.splice(idx, 1);
+        localStorage.setItem(GUEST_KEY, JSON.stringify(hist));
+      }
+      render();
+    }
+
+    document.getElementById('clear-all-btn').addEventListener('click', () => {
+      if (!confirm('Clear your entire analysis history? This cannot be undone.')) return;
+      if (AUTH.isLoggedIn()) {
+        AUTH.clearHistory();
+      } else {
+        localStorage.removeItem(GUEST_KEY);
+      }
+      render();
+    });
+
+    // ══ GSAP Entrance Animation (landing page style) ══
+    window.addEventListener('load', () => {
+      gsap.set('.nav',            { y: -80, opacity: 0 });
+      gsap.set('.btn-back',       { x: -40, opacity: 0 });
+      gsap.set('.history-header', { y: 50,  opacity: 0 });
+      gsap.set('.history-stats',  { y: 40,  opacity: 0 });
+      gsap.set('#history-grid',   { y: 40,  opacity: 0 });
+
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      tl.to('.nav',            { y: 0, opacity: 1, duration: 0.7 })
+        .to('.btn-back',       { x: 0, opacity: 1, duration: 0.5 },  '-=0.4')
+        .to('.history-header', { y: 0, opacity: 1, duration: 0.7 },  '-=0.35')
+        .to('.history-stats',  { y: 0, opacity: 1, duration: 0.6 },  '-=0.4')
+        .to('#history-grid',   { y: 0, opacity: 1, duration: 0.65 }, '-=0.35')
+        .add(() => {
+          const cards = document.querySelectorAll('.h-card');
+          if (cards.length) gsap.fromTo(cards,
+            { y: 30, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.5, stagger: 0.07, ease: 'power3.out' }
+          );
+        }, '-=0.2');
+
+      // Floating ambient particles (matches landing page)
+      const colors = ['#a78bfa', '#38bdf8', '#f43f5e', '#fbbf24'];
+      for (let i = 0; i < 16; i++) {
+        const dot = document.createElement('div');
+        dot.style.cssText = `position:fixed;border-radius:50%;pointer-events:none;z-index:0;
+          width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;
+          background:${colors[Math.floor(Math.random()*colors.length)]};
+          left:${Math.random()*100}%;top:${Math.random()*100}%;opacity:0;`;
+        document.body.appendChild(dot);
+        gsap.to(dot, {
+          opacity: Math.random() * 0.3 + 0.05,
+          y: -(Math.random() * 200 + 60),
+          duration: Math.random() * 14 + 8,
+          delay: Math.random() * 6,
+          repeat: -1, yoyo: true, ease: 'sine.inOut'
+        });
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

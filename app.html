@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO -->
+  <title>Darpan — Digital Lie Detector for News & Social Media</title>
+  <meta name="description" content="Analyze any article, tweet, or social media post for cognitive manipulation, emotional engineering, and psychological bias in real time. Get a Cognitive Manipulation Score." />
+  <meta property="og:title" content="Darpan — Digital Lie Detector" />
+  <meta property="og:description" content="Real-time detector for emotional manipulation, loaded language, fear triggers, false urgency, and polarization framing." />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+
+  <!-- ══ NAV ════════════════════════════════════════════════════════ -->
+  <nav class="nav" aria-label="Primary navigation">
+    <a class="nav__logo" href="#" aria-label="Darpan Home">
+      <div class="nav__logo-icon">🔍</div>
+      <span class="nav__logo-text">Darpan</span>
+    </a>
+
+    <ul class="nav__links">
+      <li><a href="#analyzer">Analyzer</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#about">About</a></li>
+      <li id="nav-history-link" style="display:none"><a href="history.html" style="color:var(--accent-blue)">📜 History</a></li>
+    </ul>
+
+    <div style="display:flex;gap:15px;align-items:center">
+      <div id="user-info" class="nav__user" style="display:none;font-size:0.85rem;color:var(--violet);font-weight:600">
+        👤 <span id="user-display-name">User</span>
+        <button id="logout-btn" class="btn btn--ghost" style="padding:4px 8px;margin-left:5px;opacity:0.6" title="Logout">Logout</button>
+      </div>
+      <div class="nav__badge" aria-label="Real Time Detection Active">Real‑Time Detection</div>
+      <button id="settings-toggle" class="btn btn--ghost" style="padding:8px 14px;font-size:0.8rem" title="Gemini API Settings" aria-label="Open API Settings">⚙️ API Key</button>
+    </div>
+  </nav>
+ 
+  <a href="javascript:history.back()" class="btn-back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    Back to Home
+  </a>
+
+  <!-- ══ SETTINGS PANEL ══════════════════════════════════════════════════ -->
+  <div id="settings-panel" class="settings-panel" role="region" aria-label="Gemini API Settings">
+    <div class="settings-inner">
+      <div class="settings-left">
+        <h3 class="settings-title">🤖 Gemini AI Integration</h3>
+        <p class="settings-desc">Enter your Google Gemini API key to enable deep semantic analysis. Without a key, Darpan uses the built-in pattern engine.</p>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="settings-link">🔑 Get a free API key from Google AI Studio →</a>
+      </div>
+      <div class="settings-right">
+        <div class="settings-input-row">
+          <input
+            id="api-key-input"
+            type="password"
+            class="api-key-input"
+            placeholder="AIza..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Gemini API Key"
+          />
+          <button id="save-key-btn" class="btn btn--primary" style="padding:10px 18px">Save</button>
+          <button id="clear-key-btn" class="btn btn--ghost" style="padding:10px 18px">Clear</button>
+        </div>
+        <div id="api-status" class="api-status api-status--local">⚙️ Pattern Engine Active</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ HERO ════════════════════════════════════════════════════════ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__eyebrow">🧠 Cognitive Bias Analysis Engine</div>
+
+    <h1 class="hero__title" id="hero-title">
+      Detect the <span class="gradient-text">Manipulation</span><br />
+      Behind the Message
+    </h1>
+
+    <p class="hero__sub">
+      Paste any article, tweet, or caption. Darpan analyzes it for emotional engineering,
+      loaded language, fear triggers, and polarization framing — in real time.
+    </p>
+
+    <div class="hero__stats" role="list" aria-label="App statistics">
+      <div class="hero__stat" role="listitem">
+        <span class="hero__stat-num">7</span>
+        <span class="hero__stat-label">Detection Categories</span>
+      </div>
+      <div class="hero__stat" role="listitem">
+        <span class="hero__stat-num">150+</span>
+        <span class="hero__stat-label">Manipulation Patterns</span>
+      </div>
+      <div class="hero__stat" role="listitem">
+        <span class="hero__stat-num">100%</span>
+        <span class="hero__stat-label">Client-Side · Private</span>
+      </div>
+    </div>
+
+    <a href="#analyzer" class="hero__cta" id="hero-cta">
+      Try the Analyzer ↓
+    </a>
+  </section>
+
+  <!-- ══ ANALYZER ═════════════════════════════════════════════════════ -->
+  <section id="analyzer" class="section" aria-label="Text Analyzer">
+    <div class="section__heading">
+      <span class="section__label">Analyzer</span>
+      <h2 class="section__title">Paste Your Text Below</h2>
+    </div>
+
+    <!-- Sample Buttons -->
+    <div class="samples" role="group" aria-label="Sample texts">
+      <button class="sample-btn" data-sample="0" id="sample-manipulative" type="button">📢 Manipulative News</button>
+      <button class="sample-btn" data-sample="1" id="sample-viral" type="button">📱 Viral Social Post</button>
+      <button class="sample-btn" data-sample="2" id="sample-neutral" type="button">📰 Neutral Article</button>
+    </div>
+
+    <!-- Random Generator Buttons -->
+    <div class="samples samples--random" role="group" aria-label="Random demo generators">
+      <span class="samples__label">🎲 Random Demo</span>
+      <button class="sample-btn sample-btn--random sample-btn--danger" id="random-manip-btn" type="button">🎲 Manipulative</button>
+      <button class="sample-btn sample-btn--random sample-btn--safe" id="random-neutral-btn" type="button">🎲 Neutral</button>
+    </div>
+
+    <!-- Input Card -->
+    <div class="input-card" role="form" aria-label="Text analysis form">
+      <div class="input-card__header">
+        <span class="input-card__title">Input Text</span>
+        <span class="input-card__meta"><span id="char-count">0</span> characters</span>
+      </div>
+
+      <textarea
+        id="text-input"
+        class="text-input"
+        placeholder="Paste a news article, tweet, social media post, or any piece of text you want to analyze for cognitive manipulation…"
+        aria-label="Text to analyze"
+        rows="10"
+      ></textarea>
+
+      <div class="input-card__footer">
+        <span class="input-card__hint">Tip: Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to analyze</span>
+        <div class="input-card__actions">
+          <button id="mic-btn" class="btn" title="Use Voice Typing" type="button" aria-label="Use Microphone"
+            style="background:linear-gradient(135deg,#7c3aed,#a78bfa,#f0abfc);background-size:200% 200%;animation:btn-gradient 5s ease infinite;color:#fff;box-shadow:0 4px 18px rgba(139,92,246,0.4);text-shadow:0 1px 2px rgba(0,0,0,0.2)"
+          >🎤 Dictate</button>
+          <button id="clear-btn" class="btn" title="Clear text" type="button" aria-label="Clear text"
+            style="background:linear-gradient(135deg,#f43f5e,#f97316);background-size:200% 200%;animation:btn-gradient 4s ease infinite;color:#fff;box-shadow:0 4px 16px rgba(244,63,94,0.38);text-shadow:0 1px 2px rgba(0,0,0,0.2)"
+          >🗑️ Clear</button>
+          <button id="analyze-btn" class="btn btn--primary" disabled aria-label="Run analysis">
+            🔍 Analyze Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Results Panel ─────────────────────────────────────────── -->
+    <div id="results-panel" class="results-panel" aria-live="polite" aria-atomic="true">
+
+      <!-- Source Badge -->
+      <div style="margin-bottom:14px">
+        <span id="analysis-source" class="source-badge source-badge--local">⚙️ Pattern Engine Analysis</span>
+      </div>
+
+      <!-- Gemini Summary -->
+      <div class="gemini-summary-wrap" style="display:none;margin-bottom:20px">
+        <div class="card" style="padding:18px 22px;border-left:3px solid #a78bfa">
+          <p style="font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#a78bfa;margin-bottom:6px">✨ Gemini AI Summary</p>
+          <p id="gemini-summary" style="font-size:0.9rem;color:var(--text-secondary);line-height:1.7"></p>
+        </div>
+      </div>
+
+      <!-- Truth Score Card (Gemini only) -->
+      <div id="truth-card" class="truth-card" style="display:none;margin-bottom:20px">
+        <div class="truth-card__inner">
+          <div class="truth-ring-wrap">
+            <div class="truth-ring" id="truth-ring">
+              <div class="truth-ring__inner">
+                <span class="truth-value" id="truth-value">?</span>
+                <span class="truth-unit">/ 100</span>
+              </div>
+            </div>
+          </div>
+          <div class="truth-info">
+            <p class="truth-label-text">Truth / Accuracy Score</p>
+            <div class="truth-badge" id="truth-badge">—</div>
+            <p class="truth-summary" id="truth-factual-summary"></p>
+          </div>
+        </div>
+        <!-- False Claims List -->
+        <div id="false-claims-list" class="false-claims-list"></div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="quick-stats" role="region" aria-label="Analysis summary">
+        <div class="quick-stat">
+          <div class="quick-stat__value" id="flag-count">—</div>
+          <div class="quick-stat__label">Flags Found</div>
+        </div>
+        <div class="quick-stat">
+          <div class="quick-stat__value" id="word-count">—</div>
+          <div class="quick-stat__label">Words Analyzed</div>
+        </div>
+      </div>
+
+      <!-- Main Grid: Score + Breakdown -->
+      <div class="results-grid">
+
+        <!-- Score Card -->
+        <aside class="score-card" aria-label="Cognitive Manipulation Score">
+          <div class="score-ring-wrap" role="img" aria-labelledby="score-value score-label">
+            <div class="score-ring" id="score-ring">
+              <div class="score-ring__inner">
+                <span class="score-value" id="score-value">0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+            </div>
+          </div>
+          <p class="score-label" id="score-label">Cognitive Manipulation Score</p>
+          <div class="severity-badge severity-badge--minimal" id="severity-badge" role="status">—</div>
+
+          <!-- Legend -->
+          <div class="legend" role="list" aria-label="Score legend">
+            <div class="legend-item" role="listitem">
+              <span class="legend-dot" style="background:#22d3ee"></span>0–19 Minimal
+            </div>
+            <div class="legend-item" role="listitem">
+              <span class="legend-dot" style="background:#eab308"></span>20–44 Low
+            </div>
+            <div class="legend-item" role="listitem">
+              <span class="legend-dot" style="background:#f97316"></span>45–74 Moderate
+            </div>
+            <div class="legend-item" role="listitem">
+              <span class="legend-dot" style="background:#f43f5e"></span>75+ High
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Column -->
+        <div class="results-right">
+
+          <!-- Category Breakdown -->
+          <div class="card" role="region" aria-label="Category breakdown">
+            <h3 class="card__title">
+              📊 Category Breakdown
+            </h3>
+            <div id="category-breakdown"></div>
+          </div>
+
+          <!-- Highlighted Text -->
+          <div class="card" role="region" aria-label="Flagged phrases in original text">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <h3 class="card__title" style="margin: 0;">🖊️ Annotated Text</h3>
+              <button id="btn-neutralize" class="btn btn--glass" style="display: none; padding: 10px 16px; font-size: 0.85rem;">
+                ✨ Neutralize
+              </button>
+            </div>
+            <p class="category-desc" style="margin-bottom:14px">
+              Hover over a highlighted phrase to see which category it triggered.
+            </p>
+            <div id="highlighted-text" class="highlighted-text" aria-live="polite"></div>
+          </div>
+
+          <!-- Neutralized Version (Hidden) -->
+          <div id="neutralized-card" class="card" style="display: none; border: 1px solid var(--teal); background: rgba(45, 212, 191, 0.05);">
+            <h3 class="card__title">✨ Neutralized Version</h3>
+            <p class="category-desc" style="margin-bottom:14px">
+              Here is the same information rewritten in an objective, non-manipulative tone.
+            </p>
+            <div id="neutralized-text" class="highlighted-text" style="color: var(--text); line-height: 1.7;"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ HOW IT WORKS ══════════════════════════════════════════════════ -->
+  <section id="how-it-works" class="section how-section" aria-labelledby="how-title">
+    <div class="section__heading">
+      <span class="section__label">Methodology</span>
+      <h2 class="section__title" id="how-title">7 Detection Categories</h2>
+    </div>
+
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-card__icon">❤️‍🔥</div>
+        <h3 class="how-card__title">Emotional Manipulation</h3>
+        <p class="how-card__desc">Words engineered to provoke strong emotional reactions that short-circuit rational, deliberative thinking.</p>
+      </div>
+
+      <div class="how-card">
+        <div class="how-card__icon">🔤</div>
+        <h3 class="how-card__title">Loaded Language</h3>
+        <p class="how-card__desc">Terms with heavy political or emotional connotations used to bias perception without providing factual evidence.</p>
+      </div>
+
+      <div class="how-card">
+        <div class="how-card__icon">⚠️</div>
+        <h3 class="how-card__title">Fear Triggers</h3>
+        <p class="how-card__desc">Language that activates the brain's threat-detection system, making people less likely to evaluate claims critically.</p>
+      </div>
+
+      <div class="how-card">
+        <div class="how-card__icon">⏱️</div>
+        <h3 class="how-card__title">False Urgency</h3>
+        <p class="how-card__desc">Artificial time pressure preventing careful consideration. Designed to provoke impulsive sharing and reacting.</p>
+      </div>
+
+      <div class="how-card">
+        <div class="how-card__icon">⚡</div>
+        <h3 class="how-card__title">Polarization Framing</h3>
+        <p class="how-card__desc">Language that creates an us-vs-them binary and dehumanizes opposition. Often makes nuanced thinking impossible.</p>
+      </div>
+
+      <div class="how-card">
+        <div class="how-card__icon">🪵</div>
+        <h3 class="how-card__title">Logical Fallacies</h3>
+        <p class="how-card__desc">Invalid or deceptive reasoning used to construct an argument, such as slippery slopes or personal attacks (ad hominem).</p>
+      </div>
+
+      <div class="how-card">
+        <div class="how-card__icon">📊</div>
+        <h3 class="how-card__title">Statistical Bias</h3>
+        <p class="how-card__desc">Manipulation of data, sources, or scale to create a misleading impression of reality. Includes cherry-picking and vague attributions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ABOUT ════════════════════════════════════════════════════════ -->
+  <section id="about" class="section" aria-labelledby="about-title">
+    <div class="section__heading">
+      <span class="section__label">About</span>
+      <h2 class="section__title" id="about-title">The Gap We're Closing</h2>
+    </div>
+    <div class="card" style="max-width: 720px; margin: 0 auto; text-align: center; padding: 40px;">
+      <p style="font-size: 1.05rem; color: var(--text-secondary); line-height: 1.8; margin-bottom: 16px;">
+        Current fact-checkers verify whether a claim is true or false. But they don't detect
+        <strong style="color: var(--text-primary)">how</strong> that claim is packaged — whether it's engineered
+        to trigger anger, create fear, or bypass rational thinking entirely.
+      </p>
+      <p style="font-size: 1.05rem; color: var(--text-secondary); line-height: 1.8;">
+        Darpan fills that gap. All analysis runs locally in your browser.
+        <strong style="color: var(--text-primary)">Your text never leaves your device.</strong>
+      </p>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ════════════════════════════════════════════════════════ -->
+  <footer class="footer" role="contentinfo">
+    <p class="footer__copy">© 2026 <strong>Darpan</strong>. Built to protect rational thinking.</p>
+    <p class="footer__note">
+      All analysis is heuristic and pattern-based. Results are indicative, not definitive.
+      Use alongside critical thinking and reputable fact-checking sources.
+    </p>
+  </footer>
+
+  <!-- ══ LOADING OVERLAY ════════════════════════════════════════════════ -->
+  <div id="loading-overlay" class="loading-overlay" role="status" aria-label="Analyzing text">
+    <div class="loading-spinner" aria-hidden="true"></div>
+    <div class="loading-steps">
+      <p class="loading-step">🔍 Scanning for emotional triggers…</p>
+      <p class="loading-step">🧠 Mapping cognitive patterns…</p>
+      <p class="loading-step">📊 Computing Manipulation Score…</p>
+      <p class="loading-step">✨ Generating report…</p>
+    </div>
+  </div>
+
+  <!-- ══ SCRIPTS ════════════════════════════════════════════════════════ -->
+  <script src="js/auth.js"></script>
+  <script>
+    // ── Session Check ──────────────────────────────────────────
+    (function() {
+      const session = AUTH.getSession();
+      const userDisplay = document.getElementById('user-info');
+      const userName = document.getElementById('user-display-name');
+      const logoutBtn = document.getElementById('logout-btn');
+
+      if (session) {
+        userDisplay.style.display = 'flex';
+        userName.textContent = session.name || session.email;
+        logoutBtn.onclick = () => {
+          AUTH.logout();
+          window.location.href = 'index.html';
+        };
+        // Show history nav link for logged-in users
+        const histLink = document.getElementById('nav-history-link');
+        if (histLink) histLink.style.display = 'list-item';
+      } else {
+        // If no session, they might be a guest
+        // We can check if they came from login.html or just allow it for now
+        // But for "properly done" auth, let's at least show "Guest"
+        userDisplay.style.display = 'flex';
+        userName.textContent = 'Guest';
+        logoutBtn.textContent = 'Sign In';
+        logoutBtn.onclick = () => window.location.href = 'login.html';
+      }
+    })();
+
+    // ── Coming Out Animation ──
+    window.addEventListener('load', () => {
+      const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+
+      // Initial states
+      gsap.set('.nav', { y: -100, opacity: 0 });
+      gsap.set('.btn-back', { x: -30, opacity: 0 });
+      gsap.set('.hero > *', { y: 40, opacity: 0, filter: 'blur(10px)' });
+      gsap.set('.input-card', { scale: 0.9, opacity: 0, filter: 'blur(15px)' });
+      gsap.set('.how-card', { y: 50, opacity: 0 });
+      gsap.set('.footer', { opacity: 0 });
+
+      tl.to('.nav', { y: 0, opacity: 1, duration: 1 })
+        .to('.btn-back', { x: 0, opacity: 1, duration: 0.8 }, "-=0.6")
+        .to('.hero > *', { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.8, stagger: 0.15 }, "-=0.5")
+        .to('.input-card', { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 1.2 }, "-=0.4")
+        .to('.how-card', { y: 0, opacity: 1, duration: 0.8, stagger: 0.1 }, "-=0.6")
+        .to('.footer', { opacity: 1, duration: 1 }, "-=0.2");
+    });
+  </script>
+  <script src="config.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/highlighting.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/cursor.js"></script>
+
+  <!-- Re-analyze from History page -->
+  <script>
+  (function() {
+    var pending = sessionStorage.getItem('darpan_reanalyze');
+    if (pending) {
+      sessionStorage.removeItem('darpan_reanalyze');
+      window.addEventListener('DOMContentLoaded', function() {
+        var ta = document.getElementById('text-input');
+        var btn = document.getElementById('analyze-btn');
+        if (ta) {
+          ta.value = pending;
+          ta.dispatchEvent(new Event('input'));
+          setTimeout(function() {
+            document.getElementById('analyzer').scrollIntoView({ behavior: 'smooth' });
+            if (btn && !btn.disabled) btn.click();
+          }, 600);
+        }
+      });
+    }
+  })();
+  </script>
+
+  <!-- ══ VOICE DICTATION (self-contained, runs after DOM is ready) ══ -->
+  <script>
+  (function () {
+    'use strict';
+
+    var recognition = null;
+    var isListening = false;
+
+    function getBtn() { return document.getElementById('mic-btn'); }
+    function getInput() { return document.getElementById('text-input'); }
+    function getCounter() { return document.getElementById('char-count'); }
+    function getAnalyzeBtn() { return document.getElementById('analyze-btn'); }
+
+    function setListening(val) {
+      isListening = val;
+      var btn = getBtn();
+      if (!btn) return;
+      if (val) {
+        btn.classList.add('recording');
+        btn.innerHTML = '🛑 Stop Dictating';
+      } else {
+        btn.classList.remove('recording');
+        btn.innerHTML = '🎤 Dictate';
+      }
+    }
+
+    function startDictation() {
+      var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('Voice recognition is not supported in this browser.\nPlease open this page in Google Chrome or Microsoft Edge.');
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';       // Indian English — change to 'en-US' if preferred
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = function () {
+        console.log('[Voice] Recognition started ✅');
+        setListening(true);
+      };
+
+      recognition.onresult = function (e) {
+        var input = getInput();
+        if (!input) return;
+        var final = '';
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) final += e.results[i][0].transcript;
+        }
+        if (final) {
+          var cur = input.value;
+          var sep = cur && !/[\s]$/.test(cur) ? ' ' : '';
+          input.value = cur + sep + final;
+          // update character counter + enable analyze button
+          var counter = getCounter();
+          var analyzeBtn = getAnalyzeBtn();
+          if (counter) counter.textContent = input.value.length.toLocaleString();
+          if (analyzeBtn) analyzeBtn.disabled = input.value.trim().length < 1;
+        }
+      };
+
+      recognition.onerror = function (e) {
+        console.error('[Voice] Error:', e.error);
+        if (e.error === 'not-allowed') {
+          alert('Microphone permission denied.\nClick the 🔒 icon in your browser address bar and allow microphone access, then try again.');
+        } else if (e.error === 'network') {
+          alert('Voice recognition requires an internet connection (it contacts Google\'s servers). Please connect and try again.');
+        } else if (e.error !== 'no-speech') {
+          alert('Voice error: ' + e.error);
+        }
+        setListening(false);
+      };
+
+      recognition.onend = function () {
+        console.log('[Voice] Recognition ended.');
+        setListening(false);
+      };
+
+      try {
+        recognition.start();
+        console.log('[Voice] recognition.start() called');
+      } catch (err) {
+        console.error('[Voice] Could not start:', err);
+        alert('Could not start voice recognition: ' + err.message);
+      }
+    }
+
+    function stopDictation() {
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      setListening(false);
+    }
+
+    function toggleDictation() {
+      console.log('[Voice] Button clicked. isListening:', isListening);
+      if (isListening) { stopDictation(); } else { startDictation(); }
+    }
+
+    // Attach listener after DOM loaded
+    document.addEventListener('DOMContentLoaded', function () {
+      var btn = getBtn();
+      if (btn) {
+        // Remove any prior listeners by cloning the node
+        var fresh = btn.cloneNode(true);
+        btn.parentNode.replaceChild(fresh, btn);
+        fresh.addEventListener('click', toggleDictation);
+        console.log('[Voice] Mic button listener attached ✅');
+      } else {
+        console.warn('[Voice] mic-btn not found in DOM');
+      }
+    });
+  })();
+  </script>
+
+  <script>
+    // ══ GSAP Page Entrance Animation (matches landing page style) ══
+    window.addEventListener('load', () => {
+      // Set everything invisible to start
+      gsap.set('.nav',              { y: -80, opacity: 0 });
+      gsap.set('.hero__eyebrow',    { y: 40,  opacity: 0 });
+      gsap.set('.hero__title',      { y: 50,  opacity: 0 });
+      gsap.set('.hero__sub',        { y: 40,  opacity: 0 });
+      gsap.set('.hero__stats',      { y: 30,  opacity: 0 });
+      gsap.set('.hero__cta',        { y: 30,  opacity: 0, scale: 0.92 });
+      gsap.set('.samples',          { y: 30,  opacity: 0 });
+      gsap.set('.input-card',       { y: 40,  opacity: 0 });
+      gsap.set('#settings-panel',   { opacity: 1 }); // keep as-is (toggle)
+
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      tl.to('.nav',           { y: 0, opacity: 1, duration: 0.7 })
+        .to('.hero__eyebrow', { y: 0, opacity: 1, duration: 0.6 },           '-=0.3')
+        .to('.hero__title',   { y: 0, opacity: 1, duration: 0.7 },           '-=0.45')
+        .to('.hero__sub',     { y: 0, opacity: 1, duration: 0.6 },           '-=0.45')
+        .to('.hero__stats',   { y: 0, opacity: 1, duration: 0.6 },           '-=0.4')
+        .to('.hero__cta',     { y: 0, opacity: 1, scale: 1, duration: 0.7,
+                                ease: 'elastic.out(1, 0.5)' },               '-=0.35')
+        .to('.samples',       { y: 0, opacity: 1, duration: 0.5,
+                                stagger: 0.08 },                              '-=0.3')
+        .to('.input-card',    { y: 0, opacity: 1, duration: 0.65,
+                                ease: 'power2.out' },                        '-=0.25');
+
+      // Floating particle dots in background (matches landing page feel)
+      const colors = ['#a78bfa', '#38bdf8', '#f43f5e', '#fbbf24'];
+      const body = document.body;
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement('div');
+        dot.style.cssText = `
+          position:fixed; border-radius:50%; pointer-events:none; z-index:0;
+          width:${Math.random()*3+1}px; height:${Math.random()*3+1}px;
+          background:${colors[Math.floor(Math.random()*colors.length)]};
+          left:${Math.random()*100}%;
+          top:${Math.random()*100}%;
+          opacity:0;
+        `;
+        body.appendChild(dot);
+        gsap.to(dot, {
+          opacity: Math.random() * 0.35 + 0.05,
+          y: -(Math.random() * 200 + 80),
+          duration: Math.random() * 14 + 8,
+          delay: Math.random() * 6,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut'
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+
